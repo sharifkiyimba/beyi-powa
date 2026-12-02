@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
+import { PwaRegister } from "@/components/PwaRegister";
 
 // Needed so share previews use full web addresses. Set NEXT_PUBLIC_SITE_URL in Vercel to your real address.
 const SITE_URL =
@@ -9,6 +10,8 @@ const SITE_URL =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "BEYI POWA", statusBarStyle: "default" },
   openGraph: { siteName: "BEYI POWA", type: "website" },
   title: "BEYI POWA — Kampala's Phone Marketplace",
   description: "Buy and sell genuine phones in Kampala. Verified sellers, honest conditions, direct chat.",
@@ -28,6 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="light">
       <body className="bg-zinc-50 text-zinc-900 antialiased min-h-screen flex flex-col">
+        <PwaRegister />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

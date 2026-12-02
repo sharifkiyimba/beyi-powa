@@ -33,6 +33,25 @@ function SheetGroup({ title, children }: { title: string; children: React.ReactN
   );
 }
 
+const SHOP_CACHE_KEY = "bp_shop_cache_v1";
+
+// Wholesale prices are never saved, so they cannot be seen by the next person on a shared phone.
+function writeShopCache(list: ListingWithRelations[]) {
+  try {
+    localStorage.setItem(SHOP_CACHE_KEY, JSON.stringify(list.slice(0, 40).map((l) => ({ ...l, wholesale: null }))));
+  } catch {
+    // Storage full or blocked: offline browsing just will not have a saved copy.
+  }
+}
+
+function readShopCache(): ListingWithRelations[] {
+  try {
+    return JSON.parse(localStorage.getItem(SHOP_CACHE_KEY) ?? "[]") as ListingWithRelations[];
+  } catch {
+    return [];
+  }
+}
+
 export default function Home() {
   const { user, loading: authLoading } = useAuth();
   const [listings, setListings] = useState<ListingWithRelations[]>([]);
@@ -56,8 +75,18 @@ export default function Home() {
       .limit(100)
       .then(({ data, error: loadError }) => {
         if (cancelled) return;
-        if (loadError) setError("Could not load phones. Check your connection and try again.");
-        else setListings((data ?? []) as unknown as ListingWithRelations[]);
+        if (loadError) {
+          // No internet: show the phones saved on this phone from the last visit, if any.
+          const saved = readShopCache();
+          if (saved.length) {
+            setListings(saved);
+            setError("You are offline. These are the phones from your last visit.");
+          } else setError("Could not load phones. Check your connection and try again.");
+        } else {
+          const fresh = (data ?? []) as unknown as ListingWithRelations[];
+          setListings(fresh);
+          writeShopCache(fresh);
+        }
         setLoading(false);
       });
     return () => {

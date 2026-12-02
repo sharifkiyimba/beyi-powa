@@ -75,6 +75,12 @@ const STROKE: Record<string, React.ReactNode> = {
       <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
     </>
   ),
+  bell: (
+    <>
+      <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" />
+      <path d="M10 21h4" />
+    </>
+  ),
   more: (
     <>
       <circle cx="12" cy="5" r="1.2" />

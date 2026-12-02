@@ -8,6 +8,7 @@ import { CONDITION_LABEL, daysUntil, formatDate, formatUGX, sellerStatus } from 
 import { mediaUrl } from "@/lib/listings";
 import type { Listing, ListingMedia } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
+import { AppAndAlertsCard } from "@/components/AppAndAlertsCard";
 import { BecomeSellerCard } from "@/components/BecomeSellerCard";
 import { BottomNav } from "@/components/BottomNav";
 import { Header } from "@/components/Header";
@@ -159,6 +160,10 @@ export default function DashboardPage() {
               <BecomeSellerCard />
             </div>
           )}
+
+          <div className="lg:col-span-2">
+            <AppAndAlertsCard />
+          </div>
 
           {(status === "unverified" || status === "expired") && (
             <div className="lg:col-span-2">

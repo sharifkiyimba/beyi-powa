@@ -6,6 +6,8 @@ import Link from "next/link";
 import { getSupabase } from "@/lib/supabase/client";
 import { dayLabel, formatTime, formatUGX, isActiveSeller, sellerName } from "@/lib/format";
 import { mediaUrl } from "@/lib/listings";
+import { announceMessage } from "@/lib/push";
+import { queueMessage, readOutbox, unqueueMessage } from "@/lib/outbox";
 import { isUnreadAt, markSeen, useSeenTick } from "@/lib/unread";
 import type { CommunityOverview, Message } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
@@ -211,7 +213,12 @@ function InboxContent() {
       .limit(200)
       .then(({ data }) => {
         if (cancelled) return;
-        setMessages(((data ?? []) as Message[]).reverse());
+        const fromServer = ((data ?? []) as Message[]).reverse();
+        // Messages written offline are still waiting on this phone: show them too.
+        const waiting = readOutbox()
+          .filter((q) => q.conversation_id === activeId && !fromServer.some((m) => m.client_id === q.client_id))
+          .map((q): ChatMessage => ({ id: q.client_id, ...q, pending: true }));
+        setMessages([...fromServer, ...waiting]);
         setLoadedFor(activeId);
       });
     return () => {
@@ -235,6 +242,38 @@ function InboxContent() {
     };
   }, [activeId]);
   const chatStatus: ChatStatus = status?.id === activeId ? status.value : "ok";
+
+  // Send messages that were written offline, as soon as the internet is back.
+  useEffect(() => {
+    if (!user) return;
+    let running = false;
+    const flush = async () => {
+      if (running || !navigator.onLine) return;
+      running = true;
+      const supabase = getSupabase();
+      for (const q of readOutbox().filter((m) => m.sender_id === user.id)) {
+        const { data, error: e } = await supabase
+          .from("messages")
+          .insert({ conversation_id: q.conversation_id, sender_id: q.sender_id, body: q.body, client_id: q.client_id })
+          .select("*")
+          .single();
+        if (e && !e.code) break; // still no internet: try again later
+        unqueueMessage(q.client_id);
+        if (!e && data) {
+          const saved = data as Message;
+          void announceMessage(saved.id);
+          setMessages((prev) => (prev.some((m) => m.client_id === saved.client_id) ? mergeMessage(prev, saved) : prev));
+          setRecent((prev) => (prev.some((x) => x.id === saved.id) ? prev : [saved, ...prev]));
+        } else if (e?.code === "42501") {
+          setMessages((prev) => prev.filter((m) => m.client_id !== q.client_id));
+        }
+      }
+      running = false;
+    };
+    void flush();
+    window.addEventListener("online", flush);
+    return () => window.removeEventListener("online", flush);
+  }, [user]);
 
   // Live updates: new messages appear instantly, for open and other chats.
   useEffect(() => {
@@ -309,7 +348,11 @@ function InboxContent() {
 
     if (sendError) {
       // 23505 means the server already has this message (a retry): that is fine.
-      if (sendError.code === "42501") {
+      if (!sendError.code) {
+        // No answer from the server: no internet. Keep it on this phone and send it later.
+        queueMessage({ client_id: clientId, conversation_id: activeId, sender_id: user.id, body, created_at: optimistic.created_at });
+      } else if (sendError.code === "42501") {
+        unqueueMessage(clientId);
         // The database refused it: someone has blocked the other person.
         setMessages((prev) => prev.filter((m) => m.client_id !== clientId));
         setStatus({ id: activeId, value: "unavailable" });
@@ -319,6 +362,8 @@ function InboxContent() {
       return;
     }
     const saved = data as Message;
+    unqueueMessage(clientId);
+    void announceMessage(saved.id);
     setMessages((prev) => mergeMessage(prev, saved));
     setRecent((prev) => (prev.some((x) => x.id === saved.id) ? prev : [saved, ...prev]));
   };
