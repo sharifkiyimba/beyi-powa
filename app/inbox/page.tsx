@@ -12,6 +12,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { Avatar } from "@/components/Avatar";
 import { BottomNav } from "@/components/BottomNav";
 import { ChatBubble, CHAT_BACKGROUND, DayPill } from "@/components/chat/ChatBubble";
+import { ChatMenuSheet, MeetingTips, ReportChatSheet } from "@/components/chat/ChatSafety";
 import { Header } from "@/components/Header";
 import { Icon } from "@/components/Icon";
 import { Photo } from "@/components/Photo";
@@ -52,6 +53,8 @@ type CommunityLast = { at: number; text: string; mine: boolean; media: "image" |
 
 /** A message on screen. `pending` and `failed` only exist before the server confirms it. */
 type ChatMessage = Message & { pending?: boolean; failed?: boolean };
+
+type ChatStatus = "ok" | "blocked_by_me" | "unavailable";
 
 type Filter = "all" | "chats" | "communities";
 
@@ -105,6 +108,9 @@ function InboxContent() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<{ id: string; value: ChatStatus } | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   // Refs let the live-update handler see the latest values without resubscribing.
   const activeIdRef = useRef<string | null>(null);
@@ -213,6 +219,23 @@ function InboxContent() {
     };
   }, [activeId]);
 
+  // Is this chat open for messages, or has someone been blocked?
+  useEffect(() => {
+    if (!activeId) return;
+    let cancelled = false;
+    getSupabase()
+      .rpc("chat_status", { p_conversation: activeId })
+      .then(({ data, error: statusError }) => {
+        if (cancelled) return;
+        // Without migration 005 the call fails: treat the chat as open.
+        setStatus({ id: activeId, value: statusError ? "ok" : ((data as ChatStatus) ?? "ok") });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeId]);
+  const chatStatus: ChatStatus = status?.id === activeId ? status.value : "ok";
+
   // Live updates: new messages appear instantly, for open and other chats.
   useEffect(() => {
     if (!user) return;
@@ -248,6 +271,22 @@ function InboxContent() {
     [user]
   );
 
+  const changeBlock = async (block: boolean) => {
+    if (!user || !active) return;
+    const person = otherOf(active);
+    if (!person) return;
+    const supabase = getSupabase();
+    const res = block
+      ? await supabase.from("user_blocks").insert({ blocker_id: user.id, blocked_id: person.id })
+      : await supabase.from("user_blocks").delete().eq("blocker_id", user.id).eq("blocked_id", person.id);
+    if (res.error && res.error.code !== "23505") {
+      setError(block ? "Could not block this person. Try again." : "Could not unblock this person. Try again.");
+      return;
+    }
+    setError("");
+    setStatus({ id: active.id, value: block ? "blocked_by_me" : "ok" });
+  };
+
   const sendMessage = async (body: string, clientId: string = crypto.randomUUID()) => {
     if (!user || !activeId) return;
     const supabase = getSupabase();
@@ -270,7 +309,11 @@ function InboxContent() {
 
     if (sendError) {
       // 23505 means the server already has this message (a retry): that is fine.
-      if (sendError.code !== "23505") {
+      if (sendError.code === "42501") {
+        // The database refused it: someone has blocked the other person.
+        setMessages((prev) => prev.filter((m) => m.client_id !== clientId));
+        setStatus({ id: activeId, value: "unavailable" });
+      } else if (sendError.code !== "23505") {
         setMessages((prev) => prev.map((m) => (m.client_id === clientId ? { ...m, pending: false, failed: true } : m)));
       }
       return;
@@ -520,6 +563,13 @@ function InboxContent() {
                       <div className="flex min-w-0 flex-1 items-center gap-3 px-1 py-0.5">{inner}</div>
                     );
                   })()}
+                  <button
+                    onClick={() => setMenuOpen(true)}
+                    aria-label="Chat options"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-700 hover:bg-zinc-100"
+                  >
+                    <Icon name="more" className="h-6 w-6" />
+                  </button>
                 </div>
 
                 {active.listing && (
@@ -557,6 +607,7 @@ function InboxContent() {
                 )}
 
                 <div className="flex-1 overflow-y-auto px-3 py-2">
+                  <MeetingTips />
                   {loadedFor === activeId && shown.length === 0 && (
                     <p className="mx-auto mt-6 max-w-xs rounded-lg bg-white/90 px-3 py-2 text-center text-xs text-zinc-500 shadow-sm">
                       Say hello. Ask about the phone&apos;s condition and when you can see it.
@@ -584,6 +635,18 @@ function InboxContent() {
                   <div ref={bottomRef} />
                 </div>
 
+                {chatStatus !== "ok" ? (
+                  <div className="flex items-center justify-between gap-3 border-t border-zinc-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                    <p className="text-sm text-zinc-600">
+                      {chatStatus === "blocked_by_me" ? `You blocked ${sellerName(other)}.` : "You can't send messages in this chat."}
+                    </p>
+                    {chatStatus === "blocked_by_me" && (
+                      <button onClick={() => void changeBlock(false)} className="shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+                        Unblock
+                      </button>
+                    )}
+                  </div>
+                ) : (
                 <form onSubmit={handleSubmit} className="flex items-center gap-2 px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
                   <input
                     type="text"
@@ -604,6 +667,29 @@ function InboxContent() {
                     <Icon name="send" className="h-5 w-5" />
                   </button>
                 </form>
+                )}
+
+                <ChatMenuSheet
+                  open={menuOpen}
+                  onClose={() => setMenuOpen(false)}
+                  otherName={sellerName(other)}
+                  otherId={other.id}
+                  otherIsSeller={other.role === "seller"}
+                  blocked={chatStatus === "blocked_by_me"}
+                  onReport={() => {
+                    setMenuOpen(false);
+                    setReportOpen(true);
+                  }}
+                  onBlockChange={changeBlock}
+                />
+                <ReportChatSheet
+                  open={reportOpen}
+                  onClose={() => setReportOpen(false)}
+                  conversationId={active.id}
+                  reporterId={user.id}
+                  reportedId={other.id}
+                  reportedName={sellerName(other)}
+                />
               </>
             ) : (
               <div className="flex flex-1 flex-col items-center justify-center p-6 text-center text-zinc-400">

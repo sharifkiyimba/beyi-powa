@@ -24,6 +24,7 @@ type ReportRow = {
   details: string | null;
   created_at: string;
   listing_id: string | null;
+  conversation_id?: string | null;
   reporter: { full_name: string } | null;
   seller: { full_name: string; shop_name: string | null } | null;
   listing: { id: string; title: string; status: string } | null;
@@ -52,6 +53,7 @@ export default function AdminPage() {
   const [phones, setPhones] = useState<Record<string, string>>({});
   const [requests, setRequests] = useState<RequestRow[]>([]);
   const [reports, setReports] = useState<ReportRow[]>([]);
+  const [chats, setChats] = useState<Record<string, { sender_name: string; body: string; created_at: string }[] | "error">>({});
   const [imeis, setImeis] = useState<Record<string, string>>({});
   const [duration, setDuration] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -70,7 +72,7 @@ export default function AdminPage() {
       (async () => {
         const full = await supabase
           .from("reports")
-          .select("id, seller_id, listing_id, reason, details, created_at, reporter:profiles!reporter_id (full_name), seller:profiles!seller_id (full_name, shop_name), listing:listings (id, title, status)")
+          .select("id, seller_id, listing_id, conversation_id, reason, details, created_at, reporter:profiles!reporter_id (full_name), seller:profiles!seller_id (full_name, shop_name), listing:listings (id, title, status)")
           .eq("status", "open")
           .order("created_at", { ascending: true });
         if (!full.error) return full;
@@ -132,6 +134,11 @@ export default function AdminPage() {
       if (res.error) return res;
       return getSupabase().from("reports").update({ status: "reviewed" }).eq("id", reportId);
     });
+  };
+
+  const showChat = async (conversationId: string) => {
+    const { data, error: chatError } = await getSupabase().rpc("admin_reported_chat", { p_conversation: conversationId });
+    setChats((m) => ({ ...m, [conversationId]: chatError ? "error" : ((data ?? []) as { sender_name: string; body: string; created_at: string }[]) }));
   };
 
   const showImei = async (listingId: string) => {
@@ -246,9 +253,29 @@ export default function AdminPage() {
                     )}
                     <p className="mt-1 text-sm text-amber-300">{r.reason}</p>
                     {r.details && <p className="mt-1 text-xs text-zinc-300">{r.details}</p>}
+                    {r.conversation_id && (
+                      <div className="mt-2 rounded-lg bg-zinc-900 p-2 text-xs text-zinc-300">
+                        {!chats[r.conversation_id] ? (
+                          <p>Reported chat (not opened yet)</p>
+                        ) : chats[r.conversation_id] === "error" ? (
+                          <p>Could not read this chat.</p>
+                        ) : (
+                          <ul className="max-h-48 space-y-1 overflow-y-auto">
+                            {(chats[r.conversation_id] as { sender_name: string; body: string; created_at: string }[]).map((m, i) => (
+                              <li key={i}>
+                                <span className="font-semibold text-zinc-100">{m.sender_name}:</span> {m.body}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
                     {r.listing && imeis[r.listing.id] && <p className="mt-1 text-xs text-zinc-300">IMEI: {imeis[r.listing.id]}</p>}
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    {r.conversation_id && (
+                      <button onClick={() => showChat(r.conversation_id!)} className={`${btn} bg-zinc-600 hover:bg-zinc-500`}>Read chat</button>
+                    )}
                     {r.listing && (
                       <>
                         <button onClick={() => showImei(r.listing!.id)} className={`${btn} bg-zinc-600 hover:bg-zinc-500`}>Show IMEI</button>
