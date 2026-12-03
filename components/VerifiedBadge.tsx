@@ -11,7 +11,7 @@ export function VerifiedTick({ size = "sm" }: { size?: "sm" | "md" }) {
 
 export function VerifiedPill({ label = "Verified" }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f0fe] px-2.5 py-0.5 text-xs font-semibold text-[#1d4ed8]">
       <VerifiedTick />
       {label}
     </span>

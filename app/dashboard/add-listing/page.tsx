@@ -189,7 +189,7 @@ export default function AddListingPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <PageLoading />
       </div>
@@ -199,7 +199,7 @@ export default function AddListingPage() {
   // Only active (verified, paid, not suspended) sellers may post.
   if (!profile || profile.role !== "seller" || !isActiveSeller(profile)) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <main className="mx-auto max-w-lg px-4 py-16 text-center">
           <h1 className="text-2xl font-bold text-zinc-900">Verified sellers only</h1>
@@ -219,7 +219,7 @@ export default function AddListingPage() {
   const isLast = step === STEPS.length - 1;
 
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50">
+    <div className="flex min-h-screen flex-col bg-paper">
       <div className="hidden md:block">
         <Header />
       </div>
@@ -323,7 +323,7 @@ export default function AddListingPage() {
                     onClick={() => update({ condition: c })}
                     aria-pressed={form.condition === c}
                     className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left ${
-                      form.condition === c ? "border-blue-600 bg-blue-50 ring-1 ring-blue-600" : "border-zinc-200 bg-white hover:bg-zinc-50"
+                      form.condition === c ? "border-blue-600 bg-blue-50 ring-1 ring-blue-600" : "border-zinc-200 bg-white hover:bg-paper"
                     }`}
                   >
                     <span

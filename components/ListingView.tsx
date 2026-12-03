@@ -13,6 +13,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { Avatar } from "@/components/Avatar";
 import { BuyerChecklist } from "@/components/BuyerChecklist";
 import { Header } from "@/components/Header";
+import { PriceTag } from "@/components/PriceTag";
 import { Icon } from "@/components/Icon";
 import { Photo } from "@/components/Photo";
 import { ShareButton } from "@/components/ShareButton";
@@ -25,7 +26,7 @@ export function ListingView() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-zinc-50">
+        <div className="min-h-screen bg-paper">
           <Header />
           <PageLoading text="Loading details..." />
         </div>
@@ -114,7 +115,7 @@ function ListingContent() {
 
   if (loading || authLoading) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <PageLoading text="Loading details..." />
       </div>
@@ -123,7 +124,7 @@ function ListingContent() {
 
   if (!listing) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <div className="flex flex-col items-center justify-center px-4 py-24 text-center">
           <h1 className="text-2xl font-bold text-zinc-900">{loadFailed ? "Could not load this phone" : "Phone not found"}</h1>
@@ -150,7 +151,7 @@ function ListingContent() {
   const messageLabel = starting ? "Opening chat..." : user ? "Message seller" : "Log in to message seller";
 
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50">
+    <div className="flex min-h-screen flex-col bg-paper">
       {/* Laptops keep the normal top bar; phones get a slim bar with a back arrow. */}
       <div className="hidden md:block">
         <Header />
@@ -230,12 +231,12 @@ function ListingContent() {
           <div className="flex flex-col gap-4 px-4 py-4 md:px-0 md:py-0">
             <div>
               <div className="flex items-start justify-between gap-3">
-                <p className="text-3xl font-bold text-blue-600">{formatUGX(listing.retail_price)}</p>
-                <span className="mt-1 shrink-0 rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-blue-700">
+                <PriceTag amount={listing.retail_price} size="lg" swing className="-ml-4" />
+                <span className="mt-1 shrink-0 rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">
                   {CONDITION_LABEL[listing.condition]}
                 </span>
               </div>
-              <h1 className="mt-1 text-xl font-semibold text-zinc-900">{listing.title}</h1>
+              <h1 className="font-display mt-3 text-[22px] font-extrabold leading-tight text-zinc-900">{listing.title}</h1>
               <p className="mt-1 text-xs text-zinc-500">Fixed price. Pay at the shop or on delivery.</p>
               {hasImei(listing) && (
                 <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
@@ -268,7 +269,7 @@ function ListingContent() {
 
             <Link
               href={`/seller/${listing.seller_id}`}
-              className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 shadow-sm hover:bg-zinc-50"
+              className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 shadow-sm hover:bg-paper"
             >
               <Avatar name={sellerName(listing.seller)} seed={listing.seller_id} />
               <div className="min-w-0 flex-1">
@@ -305,7 +306,7 @@ function ListingContent() {
               text={`${listing.title} - ${formatUGX(listing.retail_price)} on BEYI POWA`}
               path={`/listing/${listing.id}`}
               label="Share this phone"
-              className="hidden w-full rounded-xl border border-zinc-300 bg-white py-2.5 text-zinc-700 hover:bg-zinc-50 md:flex"
+              className="hidden w-full rounded-xl border border-zinc-300 bg-white py-2.5 text-zinc-700 hover:bg-paper md:flex"
             />
 
             {!isMine && (
@@ -334,7 +335,7 @@ function ListingContent() {
       {canMessage && (
         <div className="sticky bottom-0 z-30 flex items-center gap-3 border-t border-zinc-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
           <div className="min-w-0">
-            <p className="text-lg font-bold leading-tight text-zinc-900">{formatUGX(listing.retail_price)}</p>
+            <p className="font-display text-lg font-extrabold leading-tight text-zinc-900">{formatUGX(listing.retail_price)}</p>
             <p className="text-[11px] text-zinc-500">Fixed price</p>
           </div>
           <button onClick={handleMessageSeller} disabled={starting} className={`flex-1 py-3 text-base ${primaryButton}`}>

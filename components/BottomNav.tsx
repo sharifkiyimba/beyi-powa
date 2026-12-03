@@ -31,9 +31,12 @@ export function BottomNav({ active }: { active: TabKey }) {
   ];
 
   return (
+    <>
+    {/* Takes the nav's place in the page so the last content is never hidden behind it. */}
+    <div aria-hidden="true" className="h-[calc(3.75rem+env(safe-area-inset-bottom))] md:hidden" />
     <nav
       aria-label="Main"
-      className="sticky bottom-0 z-30 mt-auto border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto flex max-w-lg items-end justify-around">
         {tabs.map((t) => {
@@ -41,8 +44,8 @@ export function BottomNav({ active }: { active: TabKey }) {
           if (t.key === "sell") {
             return (
               <li key={t.key} className="flex-1">
-                <Link href={t.href} className="flex flex-col items-center pb-1.5 text-[11px] font-semibold text-blue-600">
-                  <span className="-mt-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg ring-4 ring-white">
+                <Link href={t.href} className="flex flex-col items-center pb-1.5 text-[11px] font-semibold text-blue-700">
+                  <span className="-mt-4 flex h-12 w-12 items-center justify-center rounded-full bg-signal text-deep shadow-lg ring-4 ring-white">
                     <Icon name="plus" className="h-6 w-6" />
                   </span>
                   <span className="mt-0.5">Sell</span>
@@ -75,5 +78,6 @@ export function BottomNav({ active }: { active: TabKey }) {
         })}
       </ul>
     </nav>
+    </>
   );
 }

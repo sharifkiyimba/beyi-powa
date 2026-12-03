@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { APP_NAME } from "@/lib/config";
+import { LogoMark, Wordmark } from "./Brand";
+import { PriceTag } from "./PriceTag";
 
-/** The split-screen frame shared by the login and signup pages. */
+/** The frame shared by login and signup: a green brand panel on top (side on laptops), the form on paper. */
 export function AuthShell({
   tagline,
   children,
@@ -10,24 +12,21 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen bg-white">
-      <div className="hidden w-1/2 flex-col justify-between bg-zinc-900 p-12 text-white lg:flex">
+    <div className="flex min-h-screen flex-col bg-paper lg:flex-row">
+      <div className="relative overflow-hidden bg-deep px-6 pb-14 pt-8 text-white lg:flex lg:w-1/2 lg:flex-col lg:justify-between lg:p-12">
         <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold">BP</div>
-          <span className="text-xl font-bold">{APP_NAME}</span>
+          <LogoMark className="h-10 w-10" />
+          <Wordmark className="text-xl" />
         </Link>
-        <h1 className="text-4xl font-bold">{tagline}</h1>
-        <div className="text-sm text-zinc-500">&copy; {new Date().getFullYear()} {APP_NAME}.</div>
+        <div className="mt-8 lg:mt-0">
+          <PriceTag amount={1450000} size="lg" swing className="mb-5 rotate-0" />
+          <h1 className="font-display max-w-md text-2xl font-extrabold leading-tight sm:text-3xl lg:text-5xl">{tagline}</h1>
+        </div>
+        <p className="mt-6 hidden text-sm text-white/50 lg:block">&copy; {new Date().getFullYear()} {APP_NAME}</p>
       </div>
 
-      <div className="flex w-full items-center justify-center bg-white px-6 py-12 lg:w-1/2">
-        <div className="w-full max-w-md">
-          <Link href="/" className="mb-8 flex items-center gap-2 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">BP</div>
-            <span className="text-lg font-bold text-zinc-900">{APP_NAME}</span>
-          </Link>
-          {children}
-        </div>
+      <div className="-mt-6 flex flex-1 justify-center rounded-t-3xl bg-paper px-6 pb-12 pt-8 lg:mt-0 lg:w-1/2 lg:items-center lg:rounded-none lg:py-12">
+        <div className="w-full max-w-md">{children}</div>
       </div>
     </div>
   );

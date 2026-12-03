@@ -448,7 +448,7 @@ function InboxContent() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <PageLoading text="Loading chats..." />
       </div>
@@ -468,7 +468,7 @@ function InboxContent() {
   ];
 
   return (
-    <div className="flex h-dvh flex-col bg-zinc-50">
+    <div className="flex h-dvh flex-col bg-paper">
       {/* On a phone an open chat fills the whole screen, like WhatsApp. */}
       <div className={activeId ? "hidden md:block" : ""}>
         <Header />
@@ -534,7 +534,7 @@ function InboxContent() {
                       <li key={r.key}>
                         <button
                           onClick={() => router.push(r.href)}
-                          className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-zinc-50 ${selected ? "bg-blue-50" : ""}`}
+                          className={`flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-paper ${selected ? "bg-blue-50" : ""}`}
                         >
                           <Avatar name={r.title} seed={r.seed} group={r.group} />
                           <div className="min-w-0 flex-1 border-b border-zinc-100 pb-3">
@@ -601,7 +601,7 @@ function InboxContent() {
                       </>
                     );
                     return other.role === "seller" ? (
-                      <Link href={`/seller/${other.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-1 py-0.5 hover:bg-zinc-50">
+                      <Link href={`/seller/${other.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-1 py-0.5 hover:bg-paper">
                         {inner}
                       </Link>
                     ) : (

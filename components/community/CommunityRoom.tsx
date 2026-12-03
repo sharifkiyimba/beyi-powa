@@ -130,7 +130,7 @@ export function CommunityRoom({
       )}
 
       {view === "info" && (
-        <div className="flex-1 overflow-y-auto bg-zinc-50 p-4">
+        <div className="flex-1 overflow-y-auto bg-paper p-4">
           {community.description && <p className="mb-4 text-sm text-zinc-600">{community.description}</p>}
           <MembersTab community={community} members={members} userId={userId} onLeft={() => router.push("/communities")} />
         </div>

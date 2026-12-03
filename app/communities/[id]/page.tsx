@@ -16,7 +16,7 @@ export default function CommunityPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-zinc-50">
+        <div className="min-h-screen bg-paper">
           <Header />
           <PageLoading text="Loading community..." />
         </div>
@@ -86,7 +86,7 @@ function CommunityContent() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <PageLoading />
       </div>
@@ -95,7 +95,7 @@ function CommunityContent() {
 
   if (!active) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <main className="mx-auto max-w-lg px-4 py-16 text-center">
           <h1 className="text-2xl font-bold text-zinc-900">Communities are for verified sellers</h1>
@@ -108,7 +108,7 @@ function CommunityContent() {
 
   if (!loaded) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <PageLoading text="Loading community..." />
       </div>
@@ -117,7 +117,7 @@ function CommunityContent() {
 
   if (!community) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <main className="mx-auto max-w-lg px-4 py-16 text-center">
           <h1 className="text-2xl font-bold text-zinc-900">{loadFailed ? "Could not load this community" : "Community not found"}</h1>
@@ -135,7 +135,7 @@ function CommunityContent() {
   // Not a member yet: show the community and a Join button.
   if (!isMember) {
     return (
-      <div className="min-h-screen bg-zinc-50 pb-12">
+      <div className="min-h-screen bg-paper pb-12">
         <Header />
 
         <main className="mx-auto max-w-3xl px-4 pt-6">
@@ -166,7 +166,7 @@ function CommunityContent() {
 
   // A member: the community opens like a WhatsApp group, filling the screen.
   return (
-    <div className="flex h-dvh flex-col bg-zinc-50">
+    <div className="flex h-dvh flex-col bg-paper">
       <Header />
       <main className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col sm:py-3">
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-white sm:rounded-2xl sm:border sm:border-zinc-200 sm:shadow-sm">

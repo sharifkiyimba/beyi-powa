@@ -51,7 +51,7 @@ export function ChatMenuSheet({
   onBlockChange: (blocked: boolean) => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
-  const row = "flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-left text-base font-medium hover:bg-zinc-50";
+  const row = "flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-left text-base font-medium hover:bg-paper";
 
   const toggle = async () => {
     if (!blocked && !window.confirm(`Block ${otherName}? They will not be able to message you.`)) return;

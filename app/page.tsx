@@ -11,6 +11,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { BottomNav } from "@/components/BottomNav";
 import { BottomSheet } from "@/components/BottomSheet";
 import { Choice } from "@/components/Choice";
+import { WelcomeGate } from "@/components/WelcomeGate";
 import { Header } from "@/components/Header";
 import { Icon } from "@/components/Icon";
 import { ListingCard } from "@/components/ListingCard";
@@ -53,7 +54,7 @@ function readShopCache(): ListingWithRelations[] {
 }
 
 export default function Home() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const [listings, setListings] = useState<ListingWithRelations[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -119,37 +120,46 @@ export default function Home() {
   };
 
   return (
-    <main className="flex min-h-screen flex-1 flex-col bg-zinc-50">
+    <main className="flex min-h-screen flex-1 flex-col bg-paper">
+      <WelcomeGate />
       <Header sticky />
 
-      <div className="mx-auto w-full max-w-6xl flex-1 px-4 pb-6 pt-4">
-        {/* Search + filters */}
-        <div className="flex items-center gap-2">
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 shadow-sm focus-within:ring-2 focus-within:ring-blue-600">
-            <Icon name="search" className="h-5 w-5 shrink-0 text-zinc-400" />
-            <input
-              type="search"
-              aria-label="Search phones"
-              placeholder="Search iPhone, Samsung..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="min-w-0 flex-1 bg-transparent py-3 text-base text-zinc-900 outline-none placeholder:text-zinc-400"
-            />
-          </label>
-          <button
-            onClick={() => setSheetOpen(true)}
-            aria-label="Filters"
-            className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-sm hover:bg-zinc-50"
-          >
-            <Icon name="filter" className="h-5 w-5" />
-            {activeFilters > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-[11px] font-bold text-white">
-                {activeFilters}
-              </span>
-            )}
-          </button>
+      {/* The brand band: a short headline and the search, like the top of a shop sign. */}
+      <div className="bg-deep px-4 pb-6 pt-1">
+        <div className="mx-auto max-w-6xl">
+          <h1 className="font-display text-[22px] font-extrabold leading-tight text-white">
+            {user && profile?.full_name ? `Hello, ${profile.full_name.split(" ")[0]}.` : "Genuine phones."}{" "}
+            <span className="text-signal">{user ? "Find your next phone." : "Straight prices."}</span>
+          </h1>
+          <div className="mt-3 flex items-center gap-2">
+            <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-white px-4 shadow-sm focus-within:ring-2 focus-within:ring-signal">
+              <Icon name="search" className="h-5 w-5 shrink-0 text-zinc-400" />
+              <input
+                type="search"
+                aria-label="Search phones"
+                placeholder="Search iPhone, Samsung..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="min-w-0 flex-1 bg-transparent py-3 text-base text-zinc-900 outline-none placeholder:text-zinc-400"
+              />
+            </label>
+            <button
+              onClick={() => setSheetOpen(true)}
+              aria-label="Filters"
+              className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-inset ring-white/25 hover:bg-white/20"
+            >
+              <Icon name="filter" className="h-5 w-5" />
+              {activeFilters > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-signal px-1 text-[11px] font-bold text-deep">
+                  {activeFilters}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
+      </div>
 
+      <div className="mx-auto w-full max-w-6xl flex-1 px-4 pb-6 pt-4">
         {/* Quick brand chips */}
         <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {["All", ...BRANDS.filter((b) => b !== "Other")].map((b) => (
@@ -160,12 +170,14 @@ export default function Home() {
         </div>
 
         {!authLoading && !user && (
-          <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3">
-            <p className="text-sm text-blue-900">Genuine phones from verified Kampala sellers. Chat inside the app.</p>
-            <Link href="/signup" className="shrink-0 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
-              Sign up
-            </Link>
-          </div>
+          <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-semibold text-blue-700">
+            {["Verified sellers", "IMEI on record", "Chat inside the app"].map((t) => (
+              <li key={t} className="flex items-center gap-1.5">
+                <Icon name="check" className="h-4 w-4" />
+                {t}
+              </li>
+            ))}
+          </ul>
         )}
 
         <div className="mt-4">
@@ -175,12 +187,12 @@ export default function Home() {
         {loading ? (
           <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true" aria-label="Loading phones">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="animate-pulse overflow-hidden rounded-2xl border border-zinc-200 bg-white">
-                <div className="aspect-square bg-zinc-100" />
+              <div key={i} className="overflow-hidden rounded-2xl bg-white shadow-sm">
+                <div className="skeleton aspect-square" />
                 <div className="space-y-2 p-3">
-                  <div className="h-4 w-2/3 rounded bg-zinc-200" />
-                  <div className="h-3 w-full rounded bg-zinc-100" />
-                  <div className="h-3 w-1/2 rounded bg-zinc-100" />
+                  <div className="skeleton h-5 w-2/3 rounded" />
+                  <div className="skeleton h-3 w-full rounded" />
+                  <div className="skeleton h-3 w-1/2 rounded" />
                 </div>
               </div>
             ))}
@@ -242,7 +254,7 @@ export default function Home() {
           <div className="flex gap-3">
             <button
               onClick={reset}
-              className="rounded-xl border border-zinc-300 bg-white px-5 py-3 text-sm font-semibold text-zinc-700 hover:bg-zinc-50"
+              className="rounded-xl border border-zinc-300 bg-white px-5 py-3 text-sm font-semibold text-zinc-700 hover:bg-paper"
             >
               Reset
             </button>

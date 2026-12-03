@@ -35,7 +35,7 @@ export default function EditListingPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-zinc-50">
+        <div className="min-h-screen bg-paper">
           <Header />
           <PageLoading />
         </div>
@@ -206,7 +206,7 @@ function EditContent() {
 
   if (authLoading || state === "loading") {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <PageLoading />
       </div>
@@ -215,7 +215,7 @@ function EditContent() {
 
   if (state === "missing") {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <main className="mx-auto max-w-lg px-4 py-16 text-center">
           <h1 className="text-2xl font-bold text-zinc-900">Phone not found</h1>
@@ -229,7 +229,7 @@ function EditContent() {
   }
 
   return (
-    <form onSubmit={save} className="flex min-h-screen flex-col bg-zinc-50">
+    <form onSubmit={save} className="flex min-h-screen flex-col bg-paper">
       <div className="hidden md:block">
         <Header />
       </div>
@@ -318,7 +318,7 @@ function EditContent() {
                 onClick={() => update({ condition: c })}
                 aria-pressed={form.condition === c}
                 className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left ${
-                  form.condition === c ? "border-blue-600 bg-blue-50 ring-1 ring-blue-600" : "border-zinc-200 bg-white hover:bg-zinc-50"
+                  form.condition === c ? "border-blue-600 bg-blue-50 ring-1 ring-blue-600" : "border-zinc-200 bg-white hover:bg-paper"
                 }`}
               >
                 <span

@@ -77,7 +77,7 @@ export default function CommunitiesPage() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <PageLoading />
       </div>
@@ -86,7 +86,7 @@ export default function CommunitiesPage() {
 
   if (!active) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <main className="mx-auto max-w-lg px-4 py-16 text-center">
           <h1 className="text-2xl font-bold text-zinc-900">Communities are for verified sellers</h1>
@@ -128,7 +128,7 @@ export default function CommunitiesPage() {
   );
 
   return (
-    <div className="min-h-screen bg-zinc-50">
+    <div className="min-h-screen bg-paper">
       <Header />
 
       <main className="mx-auto max-w-3xl px-4 py-8 pb-12">

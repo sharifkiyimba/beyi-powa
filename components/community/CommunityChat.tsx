@@ -234,7 +234,7 @@ export function CommunityChat({
       {/* Bottom bar */}
       <div className="border-t border-zinc-200 bg-white p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-3">
         {attachment && attachmentUrl && (
-          <div className="mb-2 flex gap-3 rounded-xl bg-zinc-50 p-2">
+          <div className="mb-2 flex gap-3 rounded-xl bg-paper p-2">
             <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-zinc-200">
               {isVideo ? (
                 <video src={attachmentUrl} muted playsInline className="h-full w-full object-cover" />
@@ -319,7 +319,7 @@ export function CommunityChat({
 function UploadBubble({ upload, onRetry, onDismiss }: { upload: Upload; onRetry: () => void; onDismiss: () => void }) {
   return (
     <div className="flex justify-end">
-      <div className="w-[82%] max-w-sm rounded-xl rounded-tr-none bg-[#d3e4fd] p-1.5 text-zinc-900 shadow-sm">
+      <div className="w-[82%] max-w-sm rounded-xl rounded-tr-none bg-[#d6efd9] p-1.5 text-zinc-900 shadow-sm">
         <div className="relative overflow-hidden rounded-xl bg-black/20">
           {upload.isVideo ? (
             <video src={upload.previewUrl} muted playsInline className="max-h-64 w-full object-contain opacity-60" />

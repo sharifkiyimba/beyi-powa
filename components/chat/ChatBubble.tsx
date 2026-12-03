@@ -2,7 +2,7 @@ import { formatTime } from "@/lib/format";
 import { Icon } from "../Icon";
 
 /** Soft background behind every conversation, like a messaging app. */
-export const CHAT_BACKGROUND = "bg-[#e9eef5]";
+export const CHAT_BACKGROUND = "bg-[#e6ede7]";
 
 /** The small "Today" / "Yesterday" pill between days. */
 export function DayPill({ label }: { label: string }) {
@@ -42,7 +42,7 @@ export function ChatBubble({
     <div className={`flex ${mine ? "justify-end" : "justify-start"} ${first ? "mt-2" : "mt-0.5"}`}>
       <div
         className={`relative max-w-[82%] rounded-xl px-2.5 pb-1.5 pt-1.5 text-[15px] leading-snug shadow-sm ${corner} ${
-          mine ? "bg-[#d3e4fd] text-zinc-900" : "bg-white text-zinc-900"
+          mine ? "bg-[#d6efd9] text-zinc-900" : "bg-white text-zinc-900"
         }`}
       >
         {!mine && senderName && first && <p className="mb-0.5 text-xs font-semibold text-blue-700">{senderName}</p>}

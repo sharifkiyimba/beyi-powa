@@ -65,7 +65,7 @@ export function PostBubble({
         {post.listing && (
           <Link
             href={`/listing/${post.listing.id}`}
-            className="mx-1 mt-2 block rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 text-zinc-900 hover:border-blue-300"
+            className="mx-1 mt-2 block rounded-lg border border-zinc-200 bg-paper p-2.5 text-zinc-900 hover:border-blue-300"
           >
             <p className="text-sm font-semibold">{post.listing.title}</p>
             <p className="text-xs text-zinc-500">{CONDITION_LABEL[post.listing.condition]}</p>

@@ -1,7 +1,7 @@
 import { Icon } from "./Icon";
 
 const COLORS = [
-  "bg-blue-600",
+  "bg-teal-700",
   "bg-emerald-600",
   "bg-violet-600",
   "bg-rose-600",
@@ -34,9 +34,9 @@ export function Avatar({
   name: string;
   seed: string;
   group?: boolean;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
 }) {
-  const box = size === "sm" ? "h-10 w-10 text-sm" : "h-12 w-12 text-base";
+  const box = size === "sm" ? "h-10 w-10 text-sm" : size === "lg" ? "h-16 w-16 text-xl" : "h-12 w-12 text-base";
   return (
     <span
       aria-hidden="true"

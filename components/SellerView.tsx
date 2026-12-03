@@ -32,7 +32,7 @@ export function SellerView() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-zinc-50">
+        <div className="min-h-screen bg-paper">
           <Header />
           <PageLoading text="Loading profile..." />
         </div>
@@ -91,7 +91,7 @@ function SellerProfileContent() {
 
   if (loading || authLoading) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <PageLoading text="Loading profile..." />
       </div>
@@ -100,7 +100,7 @@ function SellerProfileContent() {
 
   if (!seller || seller.role !== "seller") {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <div className="px-4 py-24 text-center">
           <h1 className="text-2xl font-bold text-zinc-900">{loadFailed ? "Could not load this profile" : "Seller not found"}</h1>
@@ -116,7 +116,7 @@ function SellerProfileContent() {
   const isMe = user?.id === seller.id;
 
   return (
-    <div className="min-h-screen bg-zinc-50">
+    <div className="min-h-screen bg-paper">
       <Header />
 
       <main className="pb-12 mx-auto max-w-5xl px-4 pt-8">
@@ -149,7 +149,7 @@ function SellerProfileContent() {
                 text={`${sellerName(seller)} - phones for sale on BEYI POWA`}
                 path={`/seller/${seller.id}`}
                 label="Share this shop"
-                className="rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-zinc-700 hover:bg-zinc-50"
+                className="rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-zinc-700 hover:bg-paper"
               />
               {!isMe && user && <ReportSeller sellerId={seller.id} reporterId={user.id} />}
             </div>
@@ -319,7 +319,7 @@ function ReportSeller({ sellerId, reporterId }: { sellerId: string; reporterId: 
   }
 
   return (
-    <form onSubmit={submit} className="w-full max-w-sm space-y-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+    <form onSubmit={submit} className="w-full max-w-sm space-y-3 rounded-xl border border-zinc-200 bg-paper p-4">
       <h3 className="text-sm font-semibold text-zinc-900">Report this seller</h3>
       <select value={reason} onChange={(e) => setReason(e.target.value)} className={inputClass} aria-label="Reason">
         {REPORT_REASONS.map((r) => (

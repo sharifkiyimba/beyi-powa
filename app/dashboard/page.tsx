@@ -11,11 +11,13 @@ import { useAuth } from "@/components/AuthProvider";
 import { AppAndAlertsCard } from "@/components/AppAndAlertsCard";
 import { BecomeSellerCard } from "@/components/BecomeSellerCard";
 import { BottomNav } from "@/components/BottomNav";
+import { Avatar } from "@/components/Avatar";
 import { Header } from "@/components/Header";
+import { Icon, type IconName } from "@/components/Icon";
 import { Photo } from "@/components/Photo";
 import { VerifiedPill } from "@/components/VerifiedBadge";
 import { VerificationCard } from "@/components/VerificationCard";
-import { NoticeBox, PageLoading, primaryButton, secondaryButton } from "@/components/ui";
+import { NoticeBox, PageLoading } from "@/components/ui";
 
 type MyListing = Listing & {
   listing_media: ListingMedia[];
@@ -99,7 +101,7 @@ export default function DashboardPage() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <PageLoading />
       </div>
@@ -109,7 +111,7 @@ export default function DashboardPage() {
   // Signed in, but no profile row could be read (for example an account made before the database was set up).
   if (!profile) {
     return (
-      <div className="min-h-screen bg-zinc-50">
+      <div className="min-h-screen bg-paper">
         <Header />
         <main className="mx-auto max-w-lg px-4 py-16 text-center">
           <h1 className="text-2xl font-bold text-zinc-900">We could not load your profile</h1>
@@ -124,20 +126,38 @@ export default function DashboardPage() {
   const daysLeft = profile.paid_until ? daysUntil(profile.paid_until) : null;
 
   return (
-    <div className="min-h-screen bg-zinc-50">
+    <div className="min-h-screen bg-paper">
       <Header />
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
-        <div className="mb-8">
-          <h1 className="flex flex-wrap items-center gap-3 text-2xl font-bold text-zinc-900 sm:text-3xl">
-            Welcome, {profile.full_name || "friend"}!
-            {status === "active" && <VerifiedPill label="Verified seller" />}
-          </h1>
-          <p className="mt-2 text-zinc-600">
-            You are logged in as a <span className="font-semibold capitalize text-blue-600">{profile.role}</span>.
-          </p>
+      <section className="bg-deep px-4 pb-8 pt-2 text-white">
+        <div className="mx-auto flex max-w-6xl items-center gap-4">
+          <Avatar name={profile.full_name || "Me"} seed={profile.id} size="lg" />
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display truncate text-2xl font-extrabold leading-tight">{profile.full_name || "Welcome"}</h1>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/70">
+              <span className="capitalize">{profile.role}</span>
+              {profile.location && <span>&middot; {profile.location}</span>}
+              {status === "active" && <VerifiedPill label="Verified seller" />}
+            </p>
+          </div>
         </div>
+        {isSeller && listingsLoaded && (
+          <dl className="mx-auto mt-5 grid max-w-6xl grid-cols-3 gap-px overflow-hidden rounded-xl bg-white/15 text-center">
+            {[
+              ["On sale", myListings.filter((l) => l.status !== "sold").length],
+              ["Views", myListings.reduce((n, l) => n + ((Array.isArray(l.stats) ? l.stats[0] : l.stats)?.views ?? 0), 0)],
+              ["Chats", Object.values(chatCounts).reduce((n, c) => n + c, 0)],
+            ].map(([label, value]) => (
+              <div key={label as string} className="bg-deep px-2 py-3">
+                <dd className="font-display text-xl font-extrabold">{value as number}</dd>
+                <dt className="text-xs text-white/65">{label as string}</dt>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
 
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
         {status === "suspended" && (
           <div className="mb-6">
             <NoticeBox tone="amber">
@@ -171,44 +191,37 @@ export default function DashboardPage() {
             </div>
           )}
 
-          <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-zinc-900">Quick actions</h2>
-            <div className="mt-4 space-y-3">
-              {isSeller ? (
-                status === "active" ? (
-                  <Link href="/dashboard/add-listing" className={`block w-full text-center ${primaryButton}`}>
-                    Sell a phone
+          <div className="lg:col-span-2">
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {([
+                isSeller
+                  ? status === "active"
+                    ? { href: "/dashboard/add-listing", label: "Sell a phone", icon: "plus", main: true }
+                    : null
+                  : { href: "/", label: "Browse phones", icon: "shop", main: true },
+                { href: "/inbox", label: "Chats", icon: "chat" },
+                status === "active" ? { href: "/communities", label: "Communities", icon: "users" } : null,
+                isSeller ? { href: `/seller/${profile.id}`, label: "My shop page", icon: "user" } : null,
+                profile.is_admin ? { href: "/admin", label: "Admin", icon: "shield" } : null,
+              ].filter(Boolean) as { href: string; label: string; icon: IconName; main?: boolean }[]).map((t) => (
+                <li key={t.href}>
+                  <Link
+                    href={t.href}
+                    className={`flex h-full flex-col gap-3 rounded-2xl p-4 shadow-sm transition active:scale-[.985] ${
+                      t.main ? "bg-signal text-deep" : "bg-white text-zinc-900 ring-1 ring-zinc-200"
+                    }`}
+                  >
+                    <span className={`flex h-10 w-10 items-center justify-center rounded-full ${t.main ? "bg-deep text-signal" : "bg-blue-50 text-blue-700"}`}>
+                      <Icon name={t.icon} className="h-5 w-5" />
+                    </span>
+                    <span className="font-display text-[15px] font-bold">{t.label}</span>
                   </Link>
-                ) : (
-                  <p className="text-sm text-zinc-500">Posting phones unlocks once you have the blue tick. Follow the steps above to get verified.</p>
-                )
-              ) : (
-                <Link href="/" className={`block w-full text-center ${primaryButton}`}>
-                  Browse phones
-                </Link>
-              )}
-              <Link href="/inbox" className={`block w-full text-center ${secondaryButton}`}>
-                Open chats
-              </Link>
-              {status === "active" && (
-                <Link href="/communities" className={`block w-full text-center ${secondaryButton}`}>
-                  Seller communities
-                </Link>
-              )}
-              {isSeller && (
-                <Link href={`/seller/${profile.id}`} className={`block w-full text-center ${secondaryButton}`}>
-                  View my public profile
-                </Link>
-              )}
-              {profile.is_admin && (
-                <Link href="/admin" className={`block w-full text-center ${secondaryButton} !text-red-600`}>
-                  Admin
-                </Link>
-              )}
-              <button onClick={handleSignOut} className={`block w-full text-center ${secondaryButton}`}>
-                Log out
-              </button>
-            </div>
+                </li>
+              ))}
+            </ul>
+            {isSeller && status !== "active" && (
+              <p className="mt-3 text-sm text-zinc-500">Posting phones unlocks once you have the blue tick. Follow the steps below to get verified.</p>
+            )}
           </div>
 
           {status === "active" && (
@@ -271,10 +284,10 @@ export default function DashboardPage() {
                         </div>
                       </div>
                       <div className="mt-3 flex flex-wrap gap-2 border-t border-zinc-100 pt-3">
-                        <Link href={`/dashboard/edit/${l.id}`} className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-50">
+                        <Link href={`/dashboard/edit/${l.id}`} className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-paper">
                           Edit
                         </Link>
-                        <button onClick={() => setSold(l, !sold)} className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-50">
+                        <button onClick={() => setSold(l, !sold)} className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-paper">
                           {sold ? "Put back on sale" : "Mark as sold"}
                         </button>
                         <button onClick={() => deleteListing(l)} className="ml-auto rounded-lg px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">
@@ -288,6 +301,13 @@ export default function DashboardPage() {
             )}
           </section>
         )}
+
+        <button
+          onClick={handleSignOut}
+          className="mt-10 flex w-full items-center justify-center rounded-xl bg-white py-3.5 text-[15px] font-semibold text-red-600 ring-1 ring-zinc-200 hover:bg-red-50"
+        >
+          Log out
+        </button>
       </main>
       <BottomNav active="me" />
     </div>

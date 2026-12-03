@@ -14,7 +14,7 @@ export function Choice({
       onClick={onClick}
       aria-pressed={active}
       className={`whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-medium ${
-        active ? "border-blue-600 bg-blue-600 text-white" : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+        active ? "border-blue-600 bg-blue-600 text-white" : "border-zinc-200 bg-white text-zinc-700 hover:bg-paper"
       }`}
     >
       {children}

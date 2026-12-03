@@ -89,7 +89,7 @@ export function AppAndAlertsCard() {
                   onClick={toggle}
                   disabled={busy}
                   className={`mt-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 ${
-                    push === "on" ? "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50" : "bg-blue-600 text-white hover:bg-blue-700"
+                    push === "on" ? "border border-zinc-300 bg-white text-zinc-700 hover:bg-paper" : "bg-blue-600 text-white hover:bg-blue-700"
                   }`}
                 >
                   {busy ? "Please wait..." : push === "on" ? "Turn off" : "Turn on notifications"}

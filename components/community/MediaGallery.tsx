@@ -28,14 +28,14 @@ export function MediaGallery({
 
   if (posts.length === 0) {
     return (
-      <div className="flex-1 overflow-y-auto bg-zinc-50 p-8 text-center text-sm text-zinc-400">
+      <div className="flex-1 overflow-y-auto bg-paper p-8 text-center text-sm text-zinc-400">
         No photos or videos yet. Share one from the chat with the attach button.
       </div>
     );
   }
 
   return (
-    <div className="flex-1 overflow-y-auto bg-zinc-50 p-2">
+    <div className="flex-1 overflow-y-auto bg-paper p-2">
       <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
         {posts.map((post) => {
           const url = mediaUrl(post.media_path);
